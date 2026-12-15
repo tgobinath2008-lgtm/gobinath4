@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Snake Gaming</title>
+<style>
+body {
+  background: #101020;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+h1 {
+  color: #00ff99;
+}
+canvas {
+  background: black;
+  border: 3px solid #00ff99;
+}
+button {
+  background: #00ff99;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+}
+</style>
+</head>
+<body>
+
+<h1>🐍 Snake Game</h1>
+<h3>Score: <span id="score">0</span></h3>
+
+<canvas id="game" width="300" height="300"></canvas>
+<br><br>
+<button onclick="startGame()">START GAME</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let snake, food, dx, dy, score, game;
+
+function startGame() {
+  clearInterval(game);
+  snake = [{x:150,y:150}];
+  food = {x:50,y:50};
+  dx = 10;
+  dy = 0;
+  score = 0;
+  document.getElementById("score").innerText = score;
+  game = setInterval(draw, 120);
+}
+
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowUp" && dy === 0) {
+    dx=0; dy=-10;
+  }
+  if(e.key === "ArrowDown" && dy === 0) {
+    dx=0; dy=10;
+  }
+  if(e.key === "ArrowLeft" && dx === 0) {
+    dx=-10; dy=0;
+  }
+  if(e.key === "ArrowRight" && dx === 0) {
+    dx=10; dy=0;
+  }
+});
+
+function draw() {
+  ctx.clearRect(0,0,300,300);
+
+  let head = {
+    x: snake[0].x + dx,
+    y: snake[0].y + dy
+  };
+
+  if(head.x<0 || head.x>=300 ||
+     head.y<0 || head.y>=300 ||
+     snake.some(s=>s.x===head.x && s.y===head.y)) {
+    clearInterval(game);
+    alert("Game Over! Score: " + score);
+    return;
+  }
+
+  snake.unshift(head);
+
+  if(head.x===food.x && head.y===food.y) {
+    score++;
+    document.getElementById("score").innerText=score;
+    food={
+      x:Math.floor(Math.random()*30)*10,
+      y:Math.floor(Math.random()*30)*10
+    };
+  } else {
+    snake.pop();
+  }
+
+  ctx.fillStyle="#00ff99";
+  snake.forEach(s=>ctx.fillRect(s.x,s.y,10,10));
+
+  ctx.fillStyle="red";
+  ctx.fillRect(food.x,food.y,10,10);
+}
+</script>
+
+</body>
+</html>
